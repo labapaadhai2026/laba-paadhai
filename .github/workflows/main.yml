@@ -1,21 +1,33 @@
 
-name: laba_paadhai
-description: லாப பாதை - தமிழ் சிறு தொழில் வழிகாட்டி செயலி
-publish_to: 'none'
-version: 1.0.0+1
+name: Laba Paadhai Android Build
 
-environment:
-  sdk: '^3.14.0'
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
-dependencies:
-  flutter:
-    sdk: flutter
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
+    steps:
+      - uses: actions/checkout@v4
 
-flutter:
-  uses-material-design: true
-concurrency: 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter pub get
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laba-paadhai-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
